@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CheckCircle2, XCircle, Check, Play } from 'lucide-react';
 import { GlowingEffect } from './components/ui/glowing-effect';
+import Lenis from 'lenis';
 
 const FadeIn = ({ children, delay = 0, className = "" }: { children: React.ReactNode, delay?: number, className?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,12 +56,21 @@ const GlowCard = ({ children, className = "" }: { children: React.ReactNode, cla
 );
 
 export default function App() {
-  const [isVideoMounted, setIsVideoMounted] = useState(false);
-  
   useEffect(() => {
-    // Defer video loading to prioritize text and layout rendering
-    const timer = setTimeout(() => setIsVideoMounted(true), 250);
-    return () => clearTimeout(timer);
+    const lenis = new Lenis({
+      autoRaf: true,
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 2,
+    });
+
+    return () => {
+      lenis.destroy();
+    };
   }, []);
 
   return (
@@ -69,20 +79,18 @@ export default function App() {
       <main>
         <section className="relative pt-40 pb-16 px-6 text-center overflow-hidden min-h-[80vh] flex flex-col items-center justify-center">
           <div className="absolute inset-0 z-0 bg-zinc-950">
-            {isVideoMounted && (
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="none"
-                poster="https://images.pexels.com/videos/35739119/pictures/preview-0.jpg"
-                className="w-full h-full object-cover transition-opacity duration-1000 animate-in opacity-0"
-                onLoadedData={(e) => e.currentTarget.classList.remove('opacity-0')}
-              >
-                <source src="https://www.pexels.com/download/video/35739119/" type="video/mp4" />
-              </video>
-            )}
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              poster="https://images.pexels.com/videos/35739119/pictures/preview-0.jpg"
+              className="w-full h-full object-cover transition-opacity duration-1000 opacity-0"
+              onCanPlay={(e) => e.currentTarget.classList.remove('opacity-0')}
+            >
+              <source src="https://www.pexels.com/download/video/35739119/" type="video/mp4" />
+            </video>
           </div>
           
           <div className="relative z-10 max-w-4xl mx-auto">
